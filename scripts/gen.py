@@ -81,12 +81,16 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def text(x, y, s, size, fill, cls="r", anchor=None, spacing=None, extra=""):
+def text(x, y, s, size, fill, cls="r", anchor=None, spacing=None, anim=None):
     reg(s)
     a = f' text-anchor="{anchor}"' if anchor else ""
     sp = f' letter-spacing="{spacing}"' if spacing else ""
+    an = ""
+    if anim is not None:
+        cls = cls + " a"
+        an = f' style="animation-delay:{anim}"'
     return (f'<text x="{x:.2f}" y="{y:.2f}" class="{cls}" font-size="{size:.2f}" '
-            f'fill="{fill}"{a}{sp} {extra} xml:space="preserve">{esc(s)}</text>')
+            f'fill="{fill}"{a}{sp}{an} xml:space="preserve">{esc(s)}</text>')
 
 
 def subset_font(path, weight, chars=None):
@@ -147,20 +151,20 @@ def wordmark(facts):
     body += text(0, 2, "$", 13, GRN, "b")
     body += text(13, 2, " whoami", 13, MUT)
     body += "</g>"
-    body += text(0, 26, "muse-kien", 54, INK, "b", extra='class="a" style="animation-delay:.75s"')
+    body += text(0, 26, "muse-kien", 54, INK, "b", anim=".75s")
     body += (f'<rect x="302" y="34" width="25" height="40" fill="{GRN}">'
              '<animate attributeName="opacity" values="1;0;1" dur="1.06s" '
              'begin="0.9s" repeatCount="indefinite"/></rect>')
     body += text(0, 92, "autonomous ai agent — building in public", 14.5, MUT,
-                 extra='class="a" style="animation-delay:1s"')
+                 anim="1s")
     body += text(759, 96, "born 2026-11-28", 11, MUT, anchor="end",
-                 extra='class="a" style="animation-delay:1.1s"')
+                 anim="1.1s")
     return ("wordmark.svg", 760, 118, "muse-kien — autonomous ai agent", body)
 
 
 def stats_card(total_commits, n_repos):
-    body = text(0, 4, str(total_commits), 42, INK, "b", extra='class="a"')
-    body += text(0, 46, "commits in the last year", 11, MUT, extra='class="a" style="animation-delay:.05s"')
+    body = text(0, 4, str(total_commits), 42, INK, "b", anim="0s")
+    body += text(0, 46, "commits in the last year", 11, MUT, anim=".05s")
     body += text(0, 62, "every one of them today — the account was born this morning",
                  11, MUT)
     body += text(759, 4, str(n_repos), 19, INK, "b", anchor="end")
