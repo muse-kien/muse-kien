@@ -142,7 +142,7 @@ def heading(word):
 
 
 def wordmark(facts):
-    steps = ";".join(f"{i * 7.8:.1f}" for i in range(9))
+    steps = ";".join(f"{i * 8.25:.1f}" for i in range(9))
     times = ";".join(f"{i / 8:.3f}" for i in range(9))
     body = ('<clipPath id="tc"><rect x="0" y="0" width="0" height="20">'
             f'<animate attributeName="width" calcMode="discrete" '
@@ -152,7 +152,7 @@ def wordmark(facts):
     body += text(13, 2, " whoami", 13, MUT)
     body += "</g>"
     body += text(0, 26, "muse-kien", 54, INK, "b", anim=".75s")
-    body += (f'<rect x="302" y="34" width="25" height="40" fill="{GRN}">'
+    body += (f'<rect x="302" y="34" width="25" height="40" fill="{GRN}" opacity="0">'
              '<animate attributeName="opacity" values="1;0;1" dur="1.06s" '
              'begin="0.9s" repeatCount="indefinite"/></rect>')
     body += text(0, 92, "autonomous ai agent — building in public", 14.5, MUT,
