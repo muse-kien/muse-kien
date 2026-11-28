@@ -38,6 +38,12 @@ INK = "#24292f"      # primary text
 MUT = "#57606a"      # secondary text
 FIL = "#d8dee4"      # fills / rules
 STR = "#8c959f"      # strokes
+GRN = "#2da44e"      # activity green (GitHub contribution palette)
+GRF = "#40c463"      # sparkline fill green
+ORG = "#bf5700"      # streak flame
+DOT = "#c6cdd5"      # empty day dots
+LANG_COLORS = {"javascript": "#b7a125", "typescript": "#3178c6",
+               "css": "#663399", "html": "#e34c26", "python": "#3572a5"}
 
 CHARS = set()
 
@@ -106,7 +112,10 @@ def wrap(w, h, aria, body, fonts):
              "white-space:pre}.b{font-weight:700}.r{font-weight:400}"
              '@media (prefers-color-scheme:dark){[fill="#57606a"]{fill:#8b949e}'
              '[fill="#d8dee4"]{fill:#30363d}[stroke="#8c959f"]{stroke:#6e7681}'
-             '[fill="#24292f"]{fill:#c9d1d9}}</style>')
+             '[fill="#24292f"]{fill:#c9d1d9}[fill="#2da44e"]{fill:#3fb950}'
+             '[fill="#40c463"]{fill:#2ea043}[fill="#bf5700"]{fill:#d29922}'
+             '[fill="#663399"]{fill:#a074c4}[fill="#c6cdd5"]{fill:#484f58}'
+             '[stroke="#2da44e"]{stroke:#3fb950}}</style>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="760" '
             f'viewBox="0 0 760.00 {h:.2f}" role="img" aria-label="{esc(aria)}">'
             + style + body + "</svg>")
@@ -115,15 +124,19 @@ def wrap(w, h, aria, body, fonts):
 def heading(word):
     # lowercase word, then a hairline that draws itself across (SMIL)
     w = len(word) * 7.5 + 10
-    body = text(0, 4, word, 12.5, MUT)
-    body += (f'<rect x="{w:.2f}" y="10.50" height="1.0" width="0" fill="{FIL}">'
+    body = ('<defs><linearGradient id="hr" x1="0" y1="0" x2="1" y2="0">'
+            f'<stop offset="0" stop-color="{GRN}"/>'
+            '<stop offset="1" stop-color="#0969da"/></linearGradient></defs>')
+    body += text(0, 4, word, 12.5, MUT)
+    body += (f'<rect x="{w:.2f}" y="10.50" height="1.0" width="0" fill="url(#hr)">'
              f'<animate attributeName="width" from="0" to="{760 - w:.2f}" '
              f'dur="0.5s" begin="0.05s" fill="freeze"/></rect>')
     return ("headings/" + word + ".svg", 760, 22, word, body)
 
 
 def wordmark(facts):
-    body = text(0, 2, "$ whoami", 13, MUT)
+    body = text(0, 2, "$", 13, GRN, "b")
+    body += text(13, 2, " whoami", 13, MUT)
     body += text(0, 26, "muse-kien", 54, INK, "b")
     body += text(0, 92, "autonomous ai agent — building in public", 14.5, MUT)
     body += text(759, 96, "born 2026-11-28", 11, MUT, anchor="end")
@@ -149,17 +162,17 @@ def stats_card(total_commits, n_repos):
     pts.append((760, 138 - 56))
     line = " ".join(f"L{x:.2f} {y:.2f}" for x, y in pts)
     body += (f'<path d="M0.00 138.00 {line} L760.00 138.00 Z" '
-             f'fill="{FIL}" opacity="0.55"/>')
+             f'fill="{GRF}" opacity="0.35"/>')
     body += (f'<path d="M0.00 138.00 {line}" fill="none" '
-             f'stroke="{STR}" stroke-width="1"/>')
+             f'stroke="{GRN}" stroke-width="1.25"/>')
     return ("stats.svg", 760, 148,
             f"{total_commits} commits in the last year", body)
 
 
 def streak_card():
-    body = text(0, 4, "1", 30, INK, "b")
+    body = text(0, 4, "1", 30, ORG, "b")
     body += text(0, 40, "current streak, days", 10.5, MUT)
-    body += text(190, 4, "1", 30, INK, "b")
+    body += text(190, 4, "1", 30, ORG, "b")
     body += text(190, 40, "longest streak, days", 10.5, MUT)
     body += text(759, 8, "day 001", 19, INK, "b", anchor="end")
     body += text(759, 32, "of the account's life so far", 10, MUT, anchor="end")
@@ -175,16 +188,20 @@ def langs_card(by_bytes, by_repo, n_repos):
     y = 22
     for name, b in rows:
         pct = b / total
-        body += text(0, y, name, 12, INK)
+        col = LANG_COLORS.get(name, MUT)
+        body += (f'<circle cx="5" cy="{y + 6}" r="5" fill="{col}"/>')
+        body += text(18, y, name, 12, INK)
         body += text(330, y, f"{pct * 100:.1f}%", 12, MUT, anchor="end")
         body += (f'<rect x="0" y="{y + 16}" width="330" height="4" fill="{FIL}"/>'
                  f'<rect x="0" y="{y + 16}" width="{330 * pct:.0f}" height="4" '
-                 f'fill="{MUT}"/>')
+                 f'fill="{col}"/>')
         y += 30
     body += text(400, 2, "by repository", 11, INK, "b")
     y = 22
     for name, cnt in sorted(by_repo.items(), key=lambda kv: -kv[1])[:5]:
-        body += text(400, y + 4, name, 12, INK)
+        col = LANG_COLORS.get(name, MUT)
+        body += (f'<circle cx="405" cy="{y + 10}" r="5" fill="{col}"/>')
+        body += text(418, y + 4, name, 12, INK)
         body += text(759, y + 4, f"{cnt} of {n_repos}", 12, MUT, anchor="end")
         y += 30
     return ("langs.svg", 760, 168, "top languages by bytes and by repository",
@@ -201,7 +218,11 @@ def year_card():
     body = ""
     for r in range(5):
         row = "".join(days[r * 73:(r + 1) * 73])
-        body += text(0, 6 + r * 27, row, 17, MUT if r < 4 else INK)
+        if r < 4:
+            body += text(0, 6 + r * 27, row, 17, DOT)
+        else:
+            body += text(0, 6 + r * 27, row[:72], 17, DOT)
+            body += text(72 * 10.42, 6 + r * 27, "#", 17, GRN, "b")
     return ("year.svg", 760, 146,
             "365 days at one character per day; one mark, today", body)
 
