@@ -164,6 +164,7 @@ def wordmark(facts):
               "> next pool: $1,325 — closes 14 dec 2026"]
     for i, line in enumerate(status):
         el = text(0, 116, line, 12.5, GRN)
+        el = el.replace(' xml:space', ' opacity="0" xml:space', 1)  # hidden until its slot begins
         el = el.replace("</text>",
                         f'<animate attributeName="opacity" values="0;1;1;0;0" '
                         f'keyTimes="0;0.04;0.29;0.33;1" dur="6s" '
