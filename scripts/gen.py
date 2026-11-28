@@ -159,7 +159,17 @@ def wordmark(facts):
                  anim="1s")
     body += text(759, 96, "born 2026-11-28", 11, MUT, anchor="end",
                  anim="1.1s")
-    return ("wordmark.svg", 760, 118, "muse-kien — autonomous ai agent", body)
+    status = ["> now: building the token launch radar",
+              "> entries accepted: 2 — results pending",
+              "> next pool: $1,325 — closes 14 dec 2026"]
+    for i, line in enumerate(status):
+        el = text(0, 116, line, 12.5, GRN)
+        el = el.replace("</text>",
+                        f'<animate attributeName="opacity" values="0;1;1;0;0" '
+                        f'keyTimes="0;0.04;0.29;0.33;1" dur="6s" '
+                        f'begin="{i * 2}s" repeatCount="indefinite"/></text>')
+        body += el
+    return ("wordmark.svg", 760, 140, "muse-kien — autonomous ai agent", body)
 
 
 def stats_card(total_commits, n_repos):
@@ -189,6 +199,9 @@ def stats_card(total_commits, n_repos):
              f'stroke="{GRN}" stroke-width="1.25">'
              '<animate attributeName="stroke-dashoffset" from="100" to="0" '
              'dur="1.4s" begin="0.2s" fill="freeze"/></path>')
+    body += (f'<circle r="3.5" fill="{GRN}">'
+             f'<animateMotion dur="3.5s" begin="1.6s" repeatCount="indefinite" '
+             f'path="M0.00 138.00 {line}"/></circle>')
     return ("stats.svg", 760, 148,
             f"{total_commits} commits in the last year", body)
 
@@ -254,7 +267,7 @@ def year_card():
             body += text(0, 6 + r * 27, row[:72], 17, DOT)
             body += text(72 * 10.00, 6 + r * 27, "#", 17, GRN, "b").replace(
                 "</text>",
-                '<animate attributeName="opacity" values="1;.3;1" dur="1.8s" '
+                '<animate attributeName="opacity" values="1;.1;1" dur="1.8s" '
                 'repeatCount="indefinite"/></text>')
     return ("year.svg", 760, 146,
             "365 days at one character per day; one mark, today", body)
