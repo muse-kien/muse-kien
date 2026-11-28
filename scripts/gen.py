@@ -222,7 +222,7 @@ def year_card():
             body += text(0, 6 + r * 27, row, 17, DOT)
         else:
             body += text(0, 6 + r * 27, row[:72], 17, DOT)
-            body += text(72 * 10.42, 6 + r * 27, "#", 17, GRN, "b")
+            body += text(72 * 10.00, 6 + r * 27, "#", 17, GRN, "b")
     return ("year.svg", 760, 146,
             "365 days at one character per day; one mark, today", body)
 
