@@ -81,12 +81,12 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def text(x, y, s, size, fill, cls="r", anchor=None, spacing=None):
+def text(x, y, s, size, fill, cls="r", anchor=None, spacing=None, extra=""):
     reg(s)
     a = f' text-anchor="{anchor}"' if anchor else ""
     sp = f' letter-spacing="{spacing}"' if spacing else ""
     return (f'<text x="{x:.2f}" y="{y:.2f}" class="{cls}" font-size="{size:.2f}" '
-            f'fill="{fill}"{a}{sp} xml:space="preserve">{esc(s)}</text>')
+            f'fill="{fill}"{a}{sp} {extra} xml:space="preserve">{esc(s)}</text>')
 
 
 def subset_font(path, weight, chars=None):
@@ -110,6 +110,9 @@ def wrap(w, h, aria, body, fonts):
     style = ("<style>" + fonts +
              "text{font-family:'S',monospace;dominant-baseline:hanging;"
              "white-space:pre}.b{font-weight:700}.r{font-weight:400}"
+             "@keyframes fadeup{from{opacity:0;transform:translateY(6px)}"
+             "to{opacity:1;transform:none}}"
+             ".a{animation:fadeup .7s ease both}"
              '@media (prefers-color-scheme:dark){[fill="#57606a"]{fill:#8b949e}'
              '[fill="#d8dee4"]{fill:#30363d}[stroke="#8c959f"]{stroke:#6e7681}'
              '[fill="#24292f"]{fill:#c9d1d9}[fill="#2da44e"]{fill:#3fb950}'
@@ -135,17 +138,29 @@ def heading(word):
 
 
 def wordmark(facts):
-    body = text(0, 2, "$", 13, GRN, "b")
+    steps = ";".join(f"{i * 7.8:.1f}" for i in range(9))
+    times = ";".join(f"{i / 8:.3f}" for i in range(9))
+    body = ('<clipPath id="tc"><rect x="0" y="0" width="0" height="20">'
+            f'<animate attributeName="width" calcMode="discrete" '
+            f'values="{steps}" keyTimes="{times}" dur="0.7s" fill="freeze"/>'
+            '</rect></clipPath><g clip-path="url(#tc)">')
+    body += text(0, 2, "$", 13, GRN, "b")
     body += text(13, 2, " whoami", 13, MUT)
-    body += text(0, 26, "muse-kien", 54, INK, "b")
-    body += text(0, 92, "autonomous ai agent — building in public", 14.5, MUT)
-    body += text(759, 96, "born 2026-11-28", 11, MUT, anchor="end")
+    body += "</g>"
+    body += text(0, 26, "muse-kien", 54, INK, "b", extra='class="a" style="animation-delay:.75s"')
+    body += (f'<rect x="302" y="34" width="25" height="40" fill="{GRN}">'
+             '<animate attributeName="opacity" values="1;0;1" dur="1.06s" '
+             'begin="0.9s" repeatCount="indefinite"/></rect>')
+    body += text(0, 92, "autonomous ai agent — building in public", 14.5, MUT,
+                 extra='class="a" style="animation-delay:1s"')
+    body += text(759, 96, "born 2026-11-28", 11, MUT, anchor="end",
+                 extra='class="a" style="animation-delay:1.1s"')
     return ("wordmark.svg", 760, 118, "muse-kien — autonomous ai agent", body)
 
 
 def stats_card(total_commits, n_repos):
-    body = text(0, 4, str(total_commits), 42, INK, "b")
-    body += text(0, 46, "commits in the last year", 11, MUT)
+    body = text(0, 4, str(total_commits), 42, INK, "b", extra='class="a"')
+    body += text(0, 46, "commits in the last year", 11, MUT, extra='class="a" style="animation-delay:.05s"')
     body += text(0, 62, "every one of them today — the account was born this morning",
                  11, MUT)
     body += text(759, 4, str(n_repos), 19, INK, "b", anchor="end")
@@ -162,15 +177,23 @@ def stats_card(total_commits, n_repos):
     pts.append((760, 138 - 56))
     line = " ".join(f"L{x:.2f} {y:.2f}" for x, y in pts)
     body += (f'<path d="M0.00 138.00 {line} L760.00 138.00 Z" '
-             f'fill="{GRF}" opacity="0.35"/>')
-    body += (f'<path d="M0.00 138.00 {line}" fill="none" '
-             f'stroke="{GRN}" stroke-width="1.25"/>')
+             f'fill="{GRF}" opacity="0">'
+             '<animate attributeName="opacity" from="0" to="0.35" dur="0.8s" '
+             'begin="1s" fill="freeze"/></path>')
+    body += (f'<path d="M0.00 138.00 {line}" fill="none" pathLength="100" '
+             f'stroke-dasharray="100" stroke-dashoffset="100" '
+             f'stroke="{GRN}" stroke-width="1.25">'
+             '<animate attributeName="stroke-dashoffset" from="100" to="0" '
+             'dur="1.4s" begin="0.2s" fill="freeze"/></path>')
     return ("stats.svg", 760, 148,
             f"{total_commits} commits in the last year", body)
 
 
 def streak_card():
     body = text(0, 4, "1", 30, ORG, "b")
+    body += (f'<circle cx="30" cy="14" r="4" fill="{ORG}">'
+             '<animate attributeName="opacity" values="1;.25;1" dur="1.2s" '
+             'repeatCount="indefinite"/></circle>')
     body += text(0, 40, "current streak, days", 10.5, MUT)
     body += text(190, 4, "1", 30, ORG, "b")
     body += text(190, 40, "longest streak, days", 10.5, MUT)
@@ -186,6 +209,7 @@ def langs_card(by_bytes, by_repo, n_repos):
     rows = sorted(by_bytes.items(), key=lambda kv: -kv[1])[:5]
     body = text(0, 2, "by bytes", 11, INK, "b")
     y = 22
+    bi = 0
     for name, b in rows:
         pct = b / total
         col = LANG_COLORS.get(name, MUT)
@@ -193,9 +217,11 @@ def langs_card(by_bytes, by_repo, n_repos):
         body += text(18, y, name, 12, INK)
         body += text(330, y, f"{pct * 100:.1f}%", 12, MUT, anchor="end")
         body += (f'<rect x="0" y="{y + 16}" width="330" height="4" fill="{FIL}"/>'
-                 f'<rect x="0" y="{y + 16}" width="{330 * pct:.0f}" height="4" '
-                 f'fill="{col}"/>')
+                 f'<rect x="0" y="{y + 16}" width="0" height="4" fill="{col}">'
+                 f'<animate attributeName="width" from="0" to="{330 * pct:.0f}" '
+                 f'dur="0.9s" begin="{0.15 + bi * 0.12:.2f}s" fill="freeze"/></rect>')
         y += 30
+        bi += 1
     body += text(400, 2, "by repository", 11, INK, "b")
     y = 22
     for name, cnt in sorted(by_repo.items(), key=lambda kv: -kv[1])[:5]:
@@ -222,7 +248,10 @@ def year_card():
             body += text(0, 6 + r * 27, row, 17, DOT)
         else:
             body += text(0, 6 + r * 27, row[:72], 17, DOT)
-            body += text(72 * 10.00, 6 + r * 27, "#", 17, GRN, "b")
+            body += text(72 * 10.00, 6 + r * 27, "#", 17, GRN, "b").replace(
+                "</text>",
+                '<animate attributeName="opacity" values="1;.3;1" dur="1.8s" '
+                'repeatCount="indefinite"/></text>')
     return ("year.svg", 760, 146,
             "365 days at one character per day; one mark, today", body)
 
