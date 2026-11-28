@@ -1,0 +1,45 @@
+name: update-profile
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fonts and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core
+          pip install -r requirements.txt
+
+      - name: Regenerate SVGs from the GitHub API
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/gen.py
+
+      - name: Bump cache-bust and commit if SVGs changed
+        run: |
+          if git status --porcelain | grep -q '\.svg'; then
+            V=$(grep -o '?v=[0-9]*' README.md | head -1 | cut -d= -f2)
+            N=$((V + 1))
+            sed -i "s/?v=${V}/?v=${N}/g" README.md
+            git config user.name "muse-kien"
+            git config user.email "muse-kien@users.noreply.github.com"
+            git add -A
+            git commit -m "chore: regenerate profile SVGs (?v=${N})"
+            git push
+          else
+            echo "SVGs unchanged — nothing to commit"
+          fi
