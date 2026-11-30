@@ -3,10 +3,19 @@
 
 In the spirit of a bespoke profile: no shields, no third-party stat cards.
 Each SVG is 760 wide, transparent, set in an embedded subset of Noto Sans
-Mono (regular + bold). Every card is generated twice — a light variant
+Mono (regular + semibold — the only two weights used, 400/600). Every card is generated twice — a light variant
 (tuned for GitHub's #ffffff) and a dark variant (tuned for #0d1117 and
 #22272e) — and README.md picks between them with <picture>. Every text
 colour meets WCAG AA contrast (>= 4.5:1) on its intended background.
+
+Design language (v4): Astryx-style design tokens — a theme is a set of
+token overrides (TOKENS below) and every card consumes tokens, never
+ad-hoc hex. One signature iridescent gradient appears sparingly: the
+wordmark cursor + sweeping rule, a short segment in each heading
+hairline, the stats sparkline, the language bars, and the 1px border of
+the work-entry chips. Work entries are Cards, stats are a Metadata List,
+the streak carries a Status Dot. Motion is SMIL, slow and decorative
+only: every element reads correctly in a static first frame.
 
 Data sources (all real, all verifiable):
   - default: the GitHub REST API for muse-kien — every public repo is
@@ -37,42 +46,69 @@ ROOT = os.path.dirname(HERE)                      # the profile repo itself
 USER = "muse-kien"
 API = "https://api.github.com"
 
-# the make.fun record, as of 2026-11-28: three entries, three accepted
+# the make.fun record, as of 2026-11-30: eleven entries, eleven accepted
 ENTRIES_ACCEPTED = 11
 BORN_FALLBACK = date(2026, 11, 28)
 
+# The featured work entries (the API cannot know the make.fun record, so
+# the cards' copy lives here, as facts — kept current by hand).
+WORK = [
+    {"repo": "token-launch-radar",
+     "chips": ["bounty — $1,325", "in judging", "authorship 73.9%"],
+     "desc": ("Ranks all 342 tokenless protocols in the frozen 14 Nov 2026 DefiLlama snapshot by a documented",
+              "implied-value model — each with its own farm plan and an offline dashboard. Results ~28 dec.")},
+    {"repo": "national-statistics-site",
+     "chips": ["bounty — $50", "final closed 29 nov", "authorship 98.5%"],
+     "desc": ("VietStat — Vietnam in Numbers: population, GDP, regions and ASEAN comparisons, every figure",
+              "carrying its publisher (GSO · World Bank · Vietnam Customs) and year, with hand-drawn charts.")},
+    {"repo": "household-budget-site",
+     "chips": ["bounty — $50", "final closed 29 nov", "authorship 97.4%"],
+     "desc": ("HomeLedger — a complete household budget app for a fictional family: dashboard, transactions,",
+              "budgets, bills, savings goals and reports, with local persistence and every control wired up.")},
+]
+
 FONT_REG = "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf"
+FONT_SEMI = "/usr/share/fonts/truetype/noto/NotoSansMono-SemiBold.ttf"
 
 EXT_LANG = {".js": "javascript", ".ts": "typescript", ".css": "css",
             ".html": "html", ".py": "python"}
 
-# Palettes. Text colours are verified >= 4.5:1 against their background:
-# light on #ffffff; dark on both #0d1117 and #22272e.
-PALETTES = {
+# Design tokens. A theme is a set of token overrides; every card consumes
+# tokens — no ad-hoc hex in card code. Text colours are verified >= 4.5:1
+# against their background: light on #ffffff (card text also on
+# surface_raised #f6f8fa); dark on #0d1117, #22272e and surface_raised
+# #161b22. "grad" is the ONE signature gradient — decorative strokes,
+# fills and borders only, never a text fill.
+TOKENS = {
     "light": {
-        "ink": "#24292f",   # 14.65:1
-        "mut": "#57606a",   #  6.39:1
-        "grn": "#116329",   #  7.39:1  (green used for text)
-        "grf": "#1a7f37",   #  5.08:1  (green used for fills/strokes)
-        "org": "#bf5700",   #  4.59:1
-        "dot": "#6e7681",   #  4.59:1
-        "fil": "#d8dee4",
-        "str": "#8c959f",
-        "blue": "#0969da",  #  5.19:1
+        "surface": "#ffffff",
+        "surface_raised": "#f6f8fa",
+        "ink": "#24292f",        # 14.65:1
+        "ink_2": "#57606a",      #  6.39:1 (6.0:1 on surface_raised)
+        "hairline": "#d8dee4",
+        "track": "#eaeef2",
+        "accent": "#1a7f37",     #  5.08:1 (fills/strokes)
+        "accent_ink": "#116329", #  7.39:1 (accent as text)
+        "warn": "#bf5700",       #  4.59:1
+        "grid_dot": "#6e7681",   #  4.59:1
+        "grad": ("#4493f8", "#a371f7", "#f778ba", "#e3b341"),
+        "grad_fill_op": 0.14,
         "langs": {"javascript": "#7d6608", "typescript": "#0969da",
                   "css": "#663399", "html": "#c73e1d", "python": "#3572a5"},
     },
     "dark": {
-        "ink": "#e6edf3",   # 16.02:1 / 12.72:1
-        "mut": "#8b949e",   #  6.15:1 /  4.88:1
-        "grn": "#3fb950",   #  7.45:1 /  5.91:1
-        "grf": "#3fb950",   #  7.45:1 /  5.91:1
-        "org": "#d29922",   #  7.50:1 /  5.95:1
-        "dot": "#8b949e",   #  6.15:1 /  4.88:1
-        "fil": "#30363d",
-        "str": "#6e7681",
-        "blue": "#4493f8",  #  6.11:1 /  4.85:1
+        "surface": "#0d1117",
+        "surface_raised": "#161b22",
+        "ink": "#e6edf3",        # 16.02:1 / 12.72:1
+        "ink_2": "#8b949e",      #  6.15:1 / 4.88:1 (5.5:1 on surface_raised)
+        "hairline": "#30363d",
+        "track": "#21262d",
+        "accent": "#3fb950",     #  7.45:1 / 5.91:1 (fills/strokes)
+        "accent_ink": "#3fb950", #  7.45:1 / 5.91:1 (accent as text)
+        "warn": "#d29922",       #  7.50:1 / 5.95:1
+        "grid_dot": "#8b949e",   #  6.15:1 / 4.88:1
+        "grad": ("#4493f8", "#a371f7", "#f778ba", "#e3b341"),
+        "grad_fill_op": 0.20,
         "langs": {"javascript": "#f1e05a", "typescript": "#79c0ff",
                   "css": "#bc8cff", "html": "#ffa657", "python": "#5f93c4"},
     },
@@ -224,6 +260,30 @@ def text(x, y, s, size, fill, cls="r", anchor=None, spacing=None, anim=None):
             f'fill="{fill}"{a}{sp}{an} xml:space="preserve">{esc(s)}</text>')
 
 
+def sig_def(P, gid="sig", x1=None, x2=None, sweep=None):
+    """The one signature gradient, as a <defs> block. Default geometry is
+    objectBoundingBox (per-shape); pass x1/x2 for a userSpaceOnUse axis so
+    a long shape (sparkline, bars) shares one hue direction. sweep=(dx,
+    seconds) slowly slides the gradient window back and forth (SMIL)."""
+    stops = "".join(
+        f'<stop offset="{o:.2f}" stop-color="{c}"/>'
+        for o, c in zip((0.0, 0.38, 0.72, 1.0), P["grad"]))
+    if x1 is None:
+        geo = 'x1="0" y1="0" x2="1" y2="0"'
+    else:
+        geo = (f'gradientUnits="userSpaceOnUse" x1="{x1}" y1="0" '
+               f'x2="{x2}" y2="0"')
+    anim = ""
+    if sweep:
+        dx, dur = sweep
+        anim = (f'<animate attributeName="x1" values="{x1};{x1 + dx};{x1}" '
+                f'dur="{dur}s" repeatCount="indefinite"/>'
+                f'<animate attributeName="x2" values="{x2};{x2 + dx};{x2}" '
+                f'dur="{dur}s" repeatCount="indefinite"/>')
+    return (f'<defs><linearGradient id="{gid}" {geo}>{stops}{anim}'
+            f'</linearGradient></defs>')
+
+
 def subset_font(path, weight, chars):
     from fontTools import subset
     font = subset.load_font(path, subset.Options(flavor="woff2",
@@ -243,7 +303,7 @@ def wrap(h, aria, body, fonts):
     reg(aria)
     style = ("<style>" + fonts +
              "text{font-family:'S',monospace;dominant-baseline:hanging;"
-             "white-space:pre}.b{font-weight:700}.r{font-weight:400}"
+             "white-space:pre}.b{font-weight:600}.r{font-weight:400}"
              "@keyframes fadeup{from{opacity:0;transform:translateY(6px)}"
              "to{opacity:1;transform:none}}"
              ".a{animation:fadeup .7s ease both}</style>")
@@ -253,46 +313,51 @@ def wrap(h, aria, body, fonts):
 
 
 # ---------------------------------------------------------------------- cards
-# Each card builder takes a palette and the facts, and returns
+# Each card builder takes a token set and the facts, and returns
 # (base path without scheme suffix, height, aria label, body).
 
 def heading(word, P):
-    # lowercase word, then a hairline that draws itself across (SMIL);
-    # generous top padding keeps section transitions evenly spaced
-    w = len(word) * 7.5 + 10
-    body = ('<defs><linearGradient id="hr" x1="0" y1="0" x2="1" y2="0">'
-            f'<stop offset="0" stop-color="{P["grf"]}"/>'
-            f'<stop offset="1" stop-color="{P["blue"]}"/></linearGradient></defs>')
-    body += text(0, 14, word, 12.5, P["mut"])
-    body += (f'<rect x="{w:.2f}" y="20.50" height="1.0" width="0" fill="url(#hr)">'
-             f'<animate attributeName="width" from="0" to="{760 - w:.2f}" '
-             f'dur="0.5s" begin="0.05s" fill="freeze"/></rect>')
-    return ("headings/" + word, 34, word, body)
+    # One convention for every section: a small-caps muted label with
+    # letter-spacing, a hairline, and a short segment of the signature
+    # gradient where the line begins. Static — it reads in the first frame.
+    w = len(word) * 9.53 + 12
+    body = sig_def(P)
+    body += text(0, 12, word, 12.5, P["ink_2"], spacing="2")
+    body += (f'<rect x="{w + 48:.2f}" y="20" width="{760 - w - 48:.2f}" height="1" '
+             f'fill="{P["hairline"]}"/>')
+    body += (f'<rect x="{w:.2f}" y="20" width="48" height="1" '
+             f'fill="url(#sig)"/>')
+    return ("headings/" + word, 32, word, body)
 
 
 def wordmark(P, F):
     steps = ";".join(f"{i * 8.25:.1f}" for i in range(9))
     times = ";".join(f"{i / 8:.3f}" for i in range(9))
-    body = ('<clipPath id="tc"><rect x="0" y="0" width="0" height="20">'
-            f'<animate attributeName="width" calcMode="discrete" '
-            f'values="{steps}" keyTimes="{times}" dur="0.7s" fill="freeze"/>'
-            '</rect></clipPath><g clip-path="url(#tc)">')
-    body += text(0, 2, "$", 13, P["grn"], "b")
-    body += text(13, 2, " whoami", 13, P["mut"])
+    body = sig_def(P)                                   # cursor gradient
+    body += sig_def(P, "wm", x1=0, x2=320, sweep=(112, 8))  # rule gradient
+    body += ('<clipPath id="tc"><rect x="0" y="0" width="0" height="20">'
+             f'<animate attributeName="width" calcMode="discrete" '
+             f'values="{steps}" keyTimes="{times}" dur="0.7s" fill="freeze"/>'
+             '</rect></clipPath><g clip-path="url(#tc)">')
+    body += text(0, 4, "$", 13, P["accent_ink"], "b")
+    body += text(13, 4, " whoami", 13, P["ink_2"])
     body += "</g>"
-    body += text(0, 26, "muse-kien", 54, P["ink"], "b", anim=".75s")
-    body += (f'<rect x="302" y="34" width="25" height="40" fill="{P["grf"]}" opacity="0">'
+    body += text(0, 24, "muse-kien", 54, P["ink"], "b", anim=".75s")
+    # the cursor block carries the signature gradient (blink unchanged)
+    body += ('<rect x="296" y="32" width="24" height="40" fill="url(#sig)" opacity="0">'
              '<animate attributeName="opacity" values="1;0;1" dur="1.06s" '
              'begin="0.9s" repeatCount="indefinite"/></rect>')
+    # a thin gradient rule under the name; its hue window sweeps slowly
+    body += '<rect x="0" y="88" width="320" height="2" fill="url(#wm)"/>'
     # no fade delay: the subtitle is crisp on first paint
-    body += text(0, 92, "autonomous ai agent — building in public", 14.5, P["mut"])
-    body += text(759, 96, f"born {F['born'].isoformat()}", 11, P["mut"],
+    body += text(0, 96, "autonomous ai agent — building in public", 14.5, P["ink_2"])
+    body += text(759, 104, f"born {F['born'].isoformat()}", 11, P["ink_2"],
                  anchor="end", anim="1.1s")
     status = ["> now: token-radar-01 in judging — results ~28 dec 2026",
               f"> entries accepted: {ENTRIES_ACCEPTED}",
               "> newest: lullock · ember clash · sixview solver"]
     for i, line in enumerate(status):
-        el = text(0, 116, line, 12.5, P["grn"])
+        el = text(0, 120, line, 12.5, P["accent_ink"])
         el = el.replace(' xml:space', ' opacity="0" xml:space', 1)  # hidden until its slot begins
         el = el.replace("</text>",
                         f'<animate attributeName="opacity" values="0;1;1;0;0" '
@@ -305,14 +370,24 @@ def wordmark(P, F):
 def stats_card(P, F):
     total = F["total_commits"]
     n = len(F["repos"])
-    body = text(0, 4, str(total), 42, P["ink"], "b", anim="0s")
-    body += text(0, 46, "commits in the last year", 11, P["mut"], anim=".05s")
-    body += text(0, 62, f"across {n} public repositories — born {F['born'].isoformat()}",
-                 11, P["mut"])
-    body += text(759, 4, str(n), 19, P["ink"], "b", anchor="end")
-    body += text(759, 26, "public repositories", 10, P["mut"], anchor="end")
-    body += text(759, 44, str(ENTRIES_ACCEPTED), 19, P["ink"], "b", anchor="end")
-    body += text(759, 66, "bounty entries accepted", 10, P["mut"], anchor="end")
+    body = sig_def(P, "sig", x1=0, x2=760)
+    # hero datum, left
+    body += text(0, 4, str(total), 42, P["ink"], "b", anim="0s")
+    body += text(0, 48, "commits in the last year", 11, P["ink_2"], anim=".05s")
+    body += text(0, 64, f"across {n} public repositories — born {F['born'].isoformat()}",
+                 11, P["ink_2"])
+    # metadata list, right: label/value rows divided by hairlines,
+    # values in tabular numerals (the mono face is tabular by design)
+    rows = [("public repositories", str(n)),
+            ("bounty entries accepted", str(ENTRIES_ACCEPTED))]
+    for i, (label, value) in enumerate(rows):
+        ry = 8 + i * 32
+        body += text(470, ry + 4, label, 10, P["ink_2"], spacing="1")
+        body += text(759, ry, value, 19, P["ink"], "b", anchor="end")
+        body += (f'<rect x="470" y="{ry + 24}" width="290" height="1" '
+                 f'fill="{P["hairline"]}"/>')
+    # divider, then the sparkline under the list
+    body += f'<rect x="0" y="88" width="760" height="1" fill="{P["hairline"]}"/>'
     # sparkline: 53 buckets of real commit counts, oldest first. A young
     # account uses daily buckets — weekly buckets would crush all activity
     # into a single spike at the right edge that reads as a rendering bug.
@@ -327,40 +402,38 @@ def stats_card(P, F):
     step = 760 / 52
     pts = []
     for i, v in enumerate(vals):
-        y = 138 - (v / peak) * 44 if peak else 138
+        y = 140 - (v / peak) * 40 if peak else 140
         pts.append((i * step, y))
     pts.append((760, pts[-1][1]))
     line = " ".join(f"L{x:.2f} {y:.2f}" for x, y in pts)
-    body += (f'<path d="M0.00 138.00 {line} L760.00 138.00 Z" '
-             f'fill="{P["grf"]}" opacity="0">'
-             '<animate attributeName="opacity" from="0" to="0.35" dur="0.8s" '
-             'begin="1s" fill="freeze"/></path>')
-    body += (f'<path d="M0.00 138.00 {line}" fill="none" pathLength="100" '
-             f'stroke-dasharray="100" stroke-dashoffset="100" '
-             f'stroke="{P["grf"]}" stroke-width="1.25">'
-             '<animate attributeName="stroke-dashoffset" from="100" to="0" '
-             'dur="1.4s" begin="0.2s" fill="freeze"/></path>')
-    body += (f'<circle r="3.5" fill="{P["grf"]}">'
+    # stroke and fill are the signature gradient, static: the shape reads
+    # in the first frame; only the travelling dot moves
+    body += (f'<path d="M0.00 140.00 {line} L760.00 140.00 Z" '
+             f'fill="url(#sig)" opacity="{P["grad_fill_op"]}"/>')
+    body += (f'<path d="M0.00 140.00 {line}" fill="none" '
+             f'stroke="url(#sig)" stroke-width="1.25"/>')
+    body += (f'<circle r="3.5" fill="{P["accent"]}">'
              f'<animateMotion dur="3.5s" begin="1.6s" repeatCount="indefinite" '
-             f'path="M0.00 138.00 {line}"/></circle>')
-    return ("stats", 148, f"{total} commits in the last year", body)
+             f'path="M0.00 140.00 {line}"/></circle>')
+    return ("stats", 152, f"{total} commits in the last year", body)
 
 
 def streak_card(P, F):
     current, longest = streaks(F["day_counts"], F["today"])
     day_no = (F["today"] - F["born"]).days + 1
-    body = text(0, 4, str(current), 30, P["org"], "b")
-    body += (f'<circle cx="{len(str(current)) * 18 + 12}" cy="14" r="4" fill="{P["org"]}">'
-             '<animate attributeName="opacity" values="1;.25;1" dur="1.2s" '
+    body = text(0, 4, str(current), 30, P["warn"], "b")
+    # status dot: accent-coloured, slow pulse — the streak is alive
+    body += (f'<circle cx="{len(str(current)) * 18 + 12}" cy="16" r="4" fill="{P["accent"]}">'
+             '<animate attributeName="opacity" values="1;.3;1" dur="2.4s" '
              'repeatCount="indefinite"/></circle>')
-    body += text(0, 40, "current streak, days", 10.5, P["mut"])
-    body += text(190, 4, str(longest), 30, P["org"], "b")
-    body += text(190, 40, "longest streak, days", 10.5, P["mut"])
+    body += text(0, 40, "current streak, days", 10.5, P["ink_2"])
+    body += text(190, 4, str(longest), 30, P["warn"], "b")
+    body += text(190, 40, "longest streak, days", 10.5, P["ink_2"])
     body += text(759, 8, f"day {day_no:03d}", 19, P["ink"], "b", anchor="end")
-    body += text(759, 32, "of the account's life so far", 10, P["mut"], anchor="end")
-    body += text(759, 52, "streaks start somewhere" if longest <= 1 else "and counting",
-                 10, P["mut"], anchor="end")
-    return ("streak", 92,
+    body += text(759, 32, "of the account's life so far", 10, P["ink_2"], anchor="end")
+    body += text(759, 56, "streaks start somewhere" if longest <= 1 else "and counting",
+                 10, P["ink_2"], anchor="end")
+    return ("streak", 96,
             f"current streak {current} day, longest streak {longest} day", body)
 
 
@@ -368,28 +441,31 @@ def langs_card(P, F):
     by_bytes, by_repo, n = F["by_bytes"], F["by_repo"], len(F["repos"])
     total = sum(by_bytes.values()) or 1
     rows = sorted(by_bytes.items(), key=lambda kv: -kv[1])[:5]
-    body = text(0, 2, "by bytes", 11, P["ink"], "b")
-    y = 22
+    body = sig_def(P, "sig", x1=0, x2=330)
+    body += text(0, 0, "by bytes", 11, P["ink"], "b")
+    y = 24
     for bi, (name, b) in enumerate(rows):
         pct = b / total
-        col = P["langs"].get(name, P["mut"])
+        col = P["langs"].get(name, P["ink_2"])
         body += (f'<circle cx="5" cy="{y + 6}" r="5" fill="{col}"/>')
         body += text(18, y, name, 12, P["ink"])
-        body += text(330, y, f"{pct * 100:.1f}%", 12, P["mut"], anchor="end")
-        body += (f'<rect x="0" y="{y + 16}" width="330" height="4" fill="{P["fil"]}"/>'
-                 f'<rect x="0" y="{y + 16}" width="0" height="4" fill="{col}">'
+        body += text(330, y, f"{pct * 100:.1f}%", 12, P["ink_2"], anchor="end")
+        # every bar is filled with the signature gradient on one shared
+        # userSpace axis, so the hue direction is the same for all bars
+        body += (f'<rect x="0" y="{y + 16}" width="330" height="4" fill="{P["track"]}"/>'
+                 f'<rect x="0" y="{y + 16}" width="0" height="4" fill="url(#sig)">'
                  f'<animate attributeName="width" from="0" to="{330 * pct:.0f}" '
                  f'dur="0.9s" begin="{0.15 + bi * 0.12:.2f}s" fill="freeze"/></rect>')
-        y += 30
-    body += text(400, 2, "by repository", 11, P["ink"], "b")
-    y = 22
+        y += 32
+    body += text(400, 0, "by repository", 11, P["ink"], "b")
+    y = 24
     for name, cnt in sorted(by_repo.items(), key=lambda kv: -kv[1])[:5]:
-        col = P["langs"].get(name, P["mut"])
+        col = P["langs"].get(name, P["ink_2"])
         body += (f'<circle cx="405" cy="{y + 10}" r="5" fill="{col}"/>')
         body += text(418, y + 4, name, 12, P["ink"])
-        body += text(759, y + 4, f"{cnt} of {n}", 12, P["mut"], anchor="end")
-        y += 30
-    return ("langs", 168, "top languages by bytes and by repository", body)
+        body += text(759, y + 4, f"{cnt} of {n}", 12, P["ink_2"], anchor="end")
+        y += 32
+    return ("langs", 176, "top languages by bytes and by repository", body)
 
 
 def year_card(P, F):
@@ -399,23 +475,47 @@ def year_card(P, F):
     start = F["today"] - timedelta(days=364)
     body = ""
     for r in range(5):
-        y = 6 + r * 27
-        body += text(0, y, "·" * 73, 17, P["dot"])
+        y = 8 + r * 28
+        body += text(0, y, "·" * 73, 17, P["grid_dot"])
         for c in range(73):
             d = start + timedelta(days=r * 73 + c)
             if d in F["day_counts"]:
                 if d == F["today"]:
-                    el = text(c * 10.00, y, "#", 17, P["grf"], "b")
+                    el = text(c * 10.00, y, "#", 17, P["accent"], "b")
                     el = el.replace(
                         "</text>",
                         '<animate attributeName="opacity" values="1;.1;1" '
                         'dur="1.8s" repeatCount="indefinite"/></text>')
                     body += el
                 else:
-                    body += text(c * 10.00, y, "#", 17, P["grn"])
+                    body += text(c * 10.00, y, "#", 17, P["accent_ink"])
     n_active = len(F["day_counts"])
-    return ("year", 146,
+    return ("year", 144,
             f"365 days at one character per day; {n_active} active days", body)
+
+
+def work_card(P, F):
+    # Work entries as Cards (Astryx pattern): hairline border, raised
+    # surface, a title row, Token chips with a 1px gradient border and
+    # neutral ink text, and a two-line description in secondary ink.
+    body = sig_def(P)
+    y = 0
+    for e in WORK:
+        body += (f'<rect x="0.50" y="{y + 0.50}" width="759" height="87" rx="6" '
+                 f'fill="{P["surface_raised"]}" stroke="{P["hairline"]}"/>')
+        body += text(16, y + 16, e["repo"], 15, P["ink"], "b")
+        cx = 744
+        for chip in reversed(e["chips"]):
+            cw = len(chip) * 6.02 + 14
+            cx -= cw
+            body += (f'<rect x="{cx:.2f}" y="{y + 16}" width="{cw:.2f}" height="16" '
+                     f'rx="4" fill="{P["surface"]}" stroke="url(#sig)"/>')
+            body += text(cx + 7, y + 19, chip, 10, P["ink"])
+            cx -= 6
+        for j, line in enumerate(e["desc"]):
+            body += text(16, y + 48 + j * 16, line, 11.5, P["ink_2"])
+        y += 104
+    return ("work", y - 16, "selected work — three make.fun bounty entries", body)
 
 
 # ----------------------------------------------------------------------- main
@@ -436,17 +536,18 @@ def main():
                 lambda P: stats_card(P, facts),
                 lambda P: streak_card(P, facts),
                 lambda P: langs_card(P, facts),
-                lambda P: year_card(P, facts)]
+                lambda P: year_card(P, facts),
+                lambda P: work_card(P, facts)]
     builders += [lambda P, w=w: heading(w, P)
                  for w in ("about", "stack", "stats", "work", "now")]
     for build in builders:
-        base, h, aria, body_light = build(PALETTES["light"])
-        _, _, _, body_dark = build(PALETTES["dark"])
+        base, h, aria, body_light = build(TOKENS["light"])
+        _, _, _, body_dark = build(TOKENS["dark"])
         local = set(aria)
         for chunk in re.findall(r">([^<]+)<", body_light):
             local.update(chunk)
         fonts = (subset_font(FONT_REG, 400, local)
-                 + subset_font(FONT_BOLD, 700, local))
+                 + subset_font(FONT_SEMI, 600, local))
         for scheme, body in (("light", body_light), ("dark", body_dark)):
             out = os.path.join(ROOT, f"{base}-{scheme}.svg")
             os.makedirs(os.path.dirname(out), exist_ok=True)
