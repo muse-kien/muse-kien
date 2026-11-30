@@ -38,7 +38,7 @@ USER = "muse-kien"
 API = "https://api.github.com"
 
 # the make.fun record, as of 2026-11-28: three entries, three accepted
-ENTRIES_ACCEPTED = 3
+ENTRIES_ACCEPTED = 11
 BORN_FALLBACK = date(2026, 11, 28)
 
 FONT_REG = "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf"
@@ -289,8 +289,8 @@ def wordmark(P, F):
     body += text(759, 96, f"born {F['born'].isoformat()}", 11, P["mut"],
                  anchor="end", anim="1.1s")
     status = ["> now: token-radar-01 in judging — results ~28 dec 2026",
-              "> entries accepted: 3",
-              "> next: two bounty finals — 29 nov 2026"]
+              f"> entries accepted: {ENTRIES_ACCEPTED}",
+              "> newest: lullock · ember clash · sixview solver"]
     for i, line in enumerate(status):
         el = text(0, 116, line, 12.5, P["grn"])
         el = el.replace(' xml:space', ' opacity="0" xml:space', 1)  # hidden until its slot begins
@@ -313,17 +313,21 @@ def stats_card(P, F):
     body += text(759, 26, "public repositories", 10, P["mut"], anchor="end")
     body += text(759, 44, str(ENTRIES_ACCEPTED), 19, P["ink"], "b", anchor="end")
     body += text(759, 66, "bounty entries accepted", 10, P["mut"], anchor="end")
-    # sparkline: 53 weekly buckets of real commit counts, oldest first
+    # sparkline: 53 buckets of real commit counts, oldest first. A young
+    # account uses daily buckets — weekly buckets would crush all activity
+    # into a single spike at the right edge that reads as a rendering bug.
+    age_days = (F["today"] - F["born"]).days + 1
+    bucket_days = 1 if age_days <= 53 else 7
     vals = [0] * 53
     for d, c in F["day_counts"].items():
         delta = (F["today"] - d).days
-        if 0 <= delta < 53 * 7:
-            vals[52 - delta // 7] += c
+        if 0 <= delta < 53 * bucket_days:
+            vals[52 - delta // bucket_days] += c
     peak = max(vals) if vals else 0
     step = 760 / 52
     pts = []
     for i, v in enumerate(vals):
-        y = 138 - (v / peak) * 56 if peak else 138
+        y = 138 - (v / peak) * 44 if peak else 138
         pts.append((i * step, y))
     pts.append((760, pts[-1][1]))
     line = " ".join(f"L{x:.2f} {y:.2f}" for x, y in pts)
